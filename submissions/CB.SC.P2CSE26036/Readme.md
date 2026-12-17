@@ -1,156 +1,147 @@
-# Lab 03 – Perceptron Learning and Framework Analysis
+# Week 3 Laboratory Submission
 
-## 1. Student Information
+**Student Name:** Monish Kumar T K  
+**University Roll Number:** CB.SC.P2CSE26036  
+**Laboratory:** Lab 03 – Beyond the Perceptron: Learning, Decision Boundaries and Framework Comparison
 
-- **Name:** Monish Kumar T K
-- **Roll Number:** CB.SC.P2CSE26036
-- **Course Code:** 26CS738 – Deep Learning
-- **Lab Number:** 03
+## Submission Checklist
 
-## 2. Overview
+- [x] Notebook placed in `submissions/CB.SC.P2CSE26036/`.
+- [x] Notebook named `Lab_03.ipynb`.
+- [x] Student-level `README.md` included.
+- [x] Scikit-learn Perceptron implementation completed.
+- [x] TensorFlow/Keras implementation uses the classical Perceptron update rule.
+- [x] PyTorch implementation uses the classical Perceptron update rule.
+- [x] Decision-boundary plots generated.
+- [x] XOR experiment completed and analysed.
+- [x] Robustness and convergence experiments performed.
+- [x] Notebook cells executed and results reviewed.
+- [x] Pull request prepared with only personal submission files.
 
-The objective of this laboratory exercise was to understand how a classical Perceptron learns to classify data and how its implementation behaves across different deep learning frameworks.
+## Summary of Work
 
-The same Perceptron learning principle was implemented using Scikit-learn, TensorFlow/Keras, and PyTorch. Various experiments were conducted to study classification performance, decision boundaries, convergence, and the limitations of linear classification.
+This laboratory explored the classical Perceptron algorithm through three different frameworks: Scikit-learn, TensorFlow/Keras, and PyTorch. A common synthetic dataset with two input features and a fixed random seed was used to compare their behaviour.
 
-## 3. Implementation and Experiments
+The following experiments were performed:
 
-### Experiment 1: Perceptron Across Frameworks
+1. Implemented and evaluated binary Perceptron classifiers using all three frameworks.
+2. Studied decision boundaries by modifying initial weights, learning rates, epoch limits, sample ordering, and feature scaling.
+3. Investigated XOR classification and tested an additional interaction feature, \(x_1x_2\).
+4. Evaluated robustness using separated, small-margin, noisy, differently scaled, and imbalanced datasets.
+5. Implemented multiclass classification using One-vs-Rest.
+6. Examined reproducibility and compared the resulting model parameters across frameworks.
 
-- Developed binary classification models using all three frameworks.
-- Used a common synthetic dataset containing two input features.
-- Applied the mistake-based weight and bias correction rule.
-- Evaluated the models using accuracy, precision, recall, and F1-score.
-- Compared the learned parameters and predictions.
+**Main findings:**
 
-### Experiment 2: Understanding Decision Boundaries
+- All three frameworks achieved 100% test accuracy on the baseline linearly separable dataset with matched settings.
+- Different initial weights and sample orders could produce different decision boundaries without affecting correct classification of the test observations.
+- XOR classification remained at 50% accuracy because a single linear boundary cannot separate its classes.
+- Adding the interaction feature \(x_1x_2\) made the XOR dataset linearly separable.
+- Standardisation reduced training passes from 5 to 2 on unequal-scale data.
+- On noisy data, standardisation reduced test accuracy from 0.80 to 0.725.
+- The noisy and imbalanced experiment showed weaker minority-class performance despite reasonable overall accuracy.
+- The multiclass implementation achieved 0.90 accuracy.
 
-- Generated graphical representations of the classification boundaries.
-- Examined how different starting weights affect the final model.
-- Tested multiple learning rates and training limits.
-- Compared sequential, reversed, and randomized sample orders.
-- Investigated the influence of standardisation on feature values.
+## Framework Comparison
 
-### Experiment 3: XOR Classification
+The same classical Perceptron learning principle was implemented in all three frameworks.
 
-- Created a four-point XOR dataset.
-- Evaluated the ability of a single-layer Perceptron to classify XOR.
-- Compared predictions from the three frameworks.
-- Explored the impact of different learning rates and training durations.
-- Introduced the interaction feature (x_1x_2) to obtain a linearly separable representation.
+| Framework | Main component |
+|---|---|
+| Scikit-learn | `Perceptron` |
+| TensorFlow/Keras | `Dense` |
+| PyTorch | `torch.nn.Linear` |
 
-### Experiment 4: Robustness and Convergence
+## XOR Investigation
 
-The Perceptron was evaluated under different dataset conditions:
+A single-layer Perceptron was unable to classify all four observations correctly. Its accuracy remained at 50% across the tested learning rates and epoch limits.
 
-- Clearly separated classes.
-- Classes with a narrow separation margin.
-- Overlapping and noisy observations.
-- Features having different numerical scales.
-- Unequal class distributions.
+**Mathematical explanation:**
 
-The experiments examined how these conditions influenced model accuracy and convergence.
+A Perceptron uses a linear decision function:
 
-### Experiment 5: Multiclass Classification
+\[
+z=w_1x_1+w_2x_2+b
+\]
 
-- Extended binary classification using the One-vs-Rest approach.
-- Used a winner-takes-all strategy to select the predicted class.
-- Compared the multiclass results across the three frameworks.
+For XOR, correct classification would require:
 
-### Experiment 6: Reproducibility
+\[
+b<0
+\]
 
-- Used consistent experimental settings for framework comparison.
-- Examined the effects of initialisation and sample ordering.
-- Repeated experiments to check whether the results remained consistent.
+\[
+w_2+b>0
+\]
 
-## 4. Framework Comparison
+\[
+w_1+b>0
+\]
 
-| Framework        | Implementation    |
-| ---------------- | ----------------- |
-| Scikit-learn     | `Perceptron`      |
-| TensorFlow/Keras | `Dense`           |
-| PyTorch          | `torch.nn.Linear` |
+\[
+w_1+w_2+b<0
+\]
 
-All three implementations followed the classical Perceptron learning principle.
+The first three inequalities imply that \(w_1+w_2+b>0\), contradicting the final condition. Therefore, no single linear decision boundary can solve XOR.
 
-To maintain consistency, the TensorFlow and PyTorch parameters were explicitly initialised instead of relying on their default random initialisation. Sample ordering, learning rates, and training limits were also controlled.
+**Feature transformation:**
 
-For the custom implementations, weights and bias were updated manually whenever a sample was incorrectly classified. Scikit-learn used its built-in Perceptron implementation.
+An additional feature was introduced:
 
-Under the matched experimental conditions, the binary implementations produced identical learned parameters and predictions. The multiclass comparison also produced matching confusion matrices and an accuracy of 0.90.
+\[
+\phi(x_1,x_2)=[x_1,x_2,x_1x_2]^T
+\]
 
-## 5. Results and Key Findings
+This transformation allowed the XOR observations to become linearly separable in the expanded feature space.
 
-### Decision Boundary Analysis
+## Experimental Observations
 
-Different initial parameters and sample orders could produce different decision boundaries. However, these boundaries could still classify the test observations correctly when the dataset was linearly separable.
+### Decision Boundaries
 
-### Learning Rate and Epochs
+- Matched framework settings produced the same classification boundary.
+- Different initial weights and sample orders could result in alternative valid boundaries.
+- A single linear boundary was insufficient for XOR classification.
 
-Changing the learning rate affected the magnitude of the learned parameters. Increasing the epoch limit did not overcome the limitations of a linear classifier on overlapping or nonlinearly separable datasets.
+### Learning Rate and Number of Epochs
 
-### XOR Experiment
-
-The XOR dataset achieved 50% accuracy with a single-layer Perceptron across the tested learning rates and epoch limits. This occurs because the positive and negative classes cannot be divided by a single straight line.
-
-Adding the interaction feature (x_1x_2) provided an additional dimension that allowed the XOR observations to be separated.
+- Learning-rate changes influenced the scale of the learned parameters.
+- Increasing the number of epochs allowed additional training passes.
+- More training epochs did not solve the fundamental XOR separation problem.
+- Overlapping datasets continued to produce classification errors.
 
 ### Feature Scaling
 
-Standardisation reduced the number of training passes from 5 to 2 for the unequal-scale dataset while maintaining 100% test accuracy.
-
-For the small-margin dataset, test accuracy improved from 0.975 to 1.00. However, on noisy data, standardisation reduced accuracy from 0.80 to 0.725.
+- Standardisation reduced the training passes from 5 to 2 on unequal-scale data.
+- Small-margin test accuracy increased from 0.975 to 1.00.
+- On noisy data, standardisation reduced accuracy from 0.80 to 0.725.
 
 ### Noise and Class Imbalance
 
-The experiments showed that noise and overlapping classes make classification more difficult.
+- Noise and overlapping observations made classification more difficult.
+- In the noisy and imbalanced experiment, accuracy was approximately 0.825, below the 0.90 majority-class baseline.
+- Minority-class metrics were:
+  - Precision: 0.286
+  - Recall: 0.50
+  - F1-score: 0.364
+- The test set contained only four minority-class observations.
 
-In the noisy and imbalanced experiment, accuracy was approximately 0.825, which was lower than the 0.90 majority-class baseline. Minority-class performance was also weak:
+### Convergence Behaviour
 
-- Precision: 0.286
-- Recall: 0.50
-- F1-score: 0.364
+- Clearly separated, small-margin, and unequal-scale datasets converged under the tested configurations.
+- XOR, noisy, and imbalanced datasets reached their training limits without eliminating all classification errors.
 
-The test set contained only four minority-class observations.
+### Advanced Tasks
 
-### Convergence
+- Extended XOR using an interaction feature.
+- Implemented multiclass classification through One-vs-Rest.
+- Compared framework outputs and checked reproducibility across reruns.
 
-The clearly separated, small-margin, and unequal-scale datasets converged under the tested settings. XOR, noisy, and imbalanced datasets reached the specified training limit without eliminating all classification errors.
+## Responsible Use of AI Coding Assistants
 
-## 6. Summary of Experimental Results
+AI coding assistants were used to support understanding of the Perceptron algorithm, explain framework-specific operations, identify implementation errors, and clarify mathematical concepts such as linear separability and convergence.
 
-| Experiment                   | Main Result                                      |
-| ---------------------------- | ------------------------------------------------ |
-| Binary classification        | 100% test accuracy                               |
-| XOR classification           | 50% accuracy                                     |
-| XOR with interaction feature | Linearly separable                               |
-| Unequal-scale data           | Passes reduced from 5 to 2 after standardisation |
-| Small-margin data            | Accuracy improved to 1.00                        |
-| Noisy data                   | Standardisation reduced accuracy to 0.725        |
-| Multiclass classification    | 0.90 accuracy                                    |
+The suggested code and explanations were reviewed during implementation. The notebook experiments were executed, and the reported results were checked. AI assistance was used as a learning resource rather than as a replacement for understanding the implementation.
 
-## 7. Limitations
+## Declaration
 
-- Experiments were conducted using synthetic datasets rather than real-world datasets.
-- The test datasets were relatively small.
-- Only one random seed was used for the primary experiments.
-- Results may vary with different datasets, initial parameters, and experimental configurations.
-- A single-layer Perceptron cannot learn nonlinear decision boundaries without an appropriate feature transformation.
-
-## 8. Conclusion
-
-The experiments demonstrated the working principles of the Perceptron algorithm and its implementation in three different frameworks. They also showed that consistent initialisation and training configurations are important when comparing implementations.
-
-The XOR experiment highlighted the limitation of linear decision boundaries, while feature scaling, noise, and class imbalance demonstrated how dataset characteristics influence learning and classification performance.
-
-Overall, the laboratory provided practical understanding of Perceptron training, framework differences, convergence behaviour, and the need for more advanced models when solving nonlinear classification problems.
-
-## 9. Responsible Use of AI Tools
-
-AI-based coding assistance was used as a learning aid to clarify implementation steps, understand mathematical operations, troubleshoot errors, and compare the behaviour of the three frameworks.
-
-The generated explanations and code were reviewed and tested as part of the laboratory work. The student is responsible for understanding the algorithms, experimental settings, and reported results.
-
-## 10. Student Declaration
-
-I declare that I have reviewed and executed the submitted notebook and understand the implementation, mathematical concepts, experimental observations, and conclusions presented in this laboratory exercise. I am prepared to explain the work during evaluation.
+I confirm that this is my individual submission, that I have reviewed and executed the notebook, and that I can explain the mathematical reasoning, implementation, experimental setup, and results during evaluation.
